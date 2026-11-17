@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.test-tmp/
+pytest-cache-files-*/
+*.py[cod]
+.streamlit/secrets.toml
+data/uploads/
+data/indexes/
+.DS_Store
+

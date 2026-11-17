@@ -1,0 +1,18 @@
+[project]
+name = "evidence-grounded-research-assistant"
+version = "0.1.0"
+description = "Local-first document question answering with hybrid retrieval and claim-level evidence checks"
+requires-python = ">=3.10"
+dependencies = [
+  "streamlit>=1.67",
+  "PyMuPDF>=1.24,<2.0",
+  "rank-bm25>=0.2.2",
+  "numpy>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
