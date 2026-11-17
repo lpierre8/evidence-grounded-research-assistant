@@ -1,11 +1,8 @@
 from __future__ import annotations
 
-import tempfile
-from pathlib import Path
-
 import streamlit as st
 
-from egra.documents import parse_document
+from egra.documents import parse_upload
 from egra.ollama import OllamaClient, OllamaError
 from egra.qa import answer_question
 from egra.retrieval import HybridRetriever
@@ -33,11 +30,8 @@ if uploads and st.button("Index documents", type="primary"):
     chunks = []
     try:
         with st.spinner("Parsing and indexing documents..."):
-            with tempfile.TemporaryDirectory() as temp_dir:
-                for upload in uploads:
-                    path = Path(temp_dir) / upload.name
-                    path.write_bytes(upload.getvalue())
-                    chunks.extend(parse_document(path))
+            for upload in uploads:
+                chunks.extend(parse_upload(upload.name, upload.getvalue()))
             st.session_state.retriever = HybridRetriever(chunks, client, embedding_model)
             st.session_state.client = client
             st.session_state.document_names = [upload.name for upload in uploads]

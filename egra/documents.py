@@ -50,6 +50,28 @@ def parse_pdf(path: str | Path, chunk_words: int = 220, overlap_words: int = 40)
     return chunks
 
 
+def parse_pdf_bytes(
+    name: str,
+    data: bytes,
+    chunk_words: int = 220,
+    overlap_words: int = 40,
+) -> list[Chunk]:
+    chunks: list[Chunk] = []
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        for page_number, page in enumerate(pdf, start=1):
+            text = _clean(page.get_text("text"))
+            for position, window in enumerate(_windows(text, chunk_words, overlap_words)):
+                chunks.append(
+                    Chunk(
+                        id=_chunk_id(name, page_number, position, window),
+                        document=name,
+                        page=page_number,
+                        text=window,
+                    )
+                )
+    return chunks
+
+
 def parse_text(path: str | Path, chunk_words: int = 220, overlap_words: int = 40) -> list[Chunk]:
     path = Path(path)
     text = _clean(path.read_text(encoding="utf-8", errors="replace"))
@@ -70,5 +92,24 @@ def parse_document(path: str | Path) -> list[Chunk]:
         return parse_pdf(path)
     if suffix in {".txt", ".md"}:
         return parse_text(path)
+    raise ValueError(f"Unsupported file type: {suffix}")
+
+
+def parse_upload(name: str, data: bytes) -> list[Chunk]:
+    """Parse an uploaded document without writing it to the filesystem."""
+    suffix = Path(name).suffix.lower()
+    if suffix == ".pdf":
+        return parse_pdf_bytes(name, data)
+    if suffix in {".txt", ".md"}:
+        text = _clean(data.decode("utf-8", errors="replace"))
+        return [
+            Chunk(
+                id=_chunk_id(name, 1, position, window),
+                document=name,
+                page=1,
+                text=window,
+            )
+            for position, window in enumerate(_windows(text, 220, 40))
+        ]
     raise ValueError(f"Unsupported file type: {suffix}")
 
