@@ -16,7 +16,7 @@ def tokenize(text: str) -> list[str]:
 def _normalize(values: np.ndarray) -> np.ndarray:
     low, high = float(values.min()), float(values.max())
     if high <= low:
-        return np.zeros_like(values)
+        return np.ones_like(values) if high > 0 else np.zeros_like(values)
     return (values - low) / (high - low)
 
 

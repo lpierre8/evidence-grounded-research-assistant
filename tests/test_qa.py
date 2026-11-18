@@ -2,6 +2,9 @@ import json
 
 from egra.models import Source
 from egra.qa import answer_question
+from egra.retrieval import _normalize
+
+import numpy as np
 
 
 class FakeClient:
@@ -42,4 +45,8 @@ def test_weak_retrieval_refuses_without_calling_model():
     source = Source("S-1", "paper.pdf", 1, "Unrelated text", 0.01)
     answer = answer_question("Unknown?", [source], FakeClient([]))
     assert answer.refused
+
+
+def test_single_positive_score_normalizes_to_one():
+    assert _normalize(np.asarray([0.7], dtype=np.float32)).tolist() == [1.0]
 

@@ -10,7 +10,7 @@ class OllamaError(RuntimeError):
 
 
 class OllamaClient:
-    def __init__(self, base_url: str = "http://localhost:11434", timeout: int = 180):
+    def __init__(self, base_url: str = "http://localhost:11434", timeout: int = 600):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 
@@ -27,7 +27,14 @@ class OllamaClient:
         except (URLError, TimeoutError, json.JSONDecodeError) as exc:
             raise OllamaError(f"Could not reach Ollama at {self.base_url}: {exc}") from exc
 
-    def chat(self, model: str, system: str, prompt: str, json_mode: bool = False) -> str:
+    def chat(
+        self,
+        model: str,
+        system: str,
+        prompt: str,
+        json_mode: bool = False,
+        max_tokens: int = 320,
+    ) -> str:
         payload = {
             "model": model,
             "stream": False,
@@ -35,7 +42,11 @@ class OllamaClient:
                 {"role": "system", "content": system},
                 {"role": "user", "content": prompt},
             ],
-            "options": {"temperature": 0},
+            "options": {
+                "temperature": 0,
+                "num_predict": max_tokens,
+                "num_ctx": 4096,
+            },
         }
         if json_mode:
             payload["format"] = "json"

@@ -48,7 +48,7 @@ def answer_question(
         )
 
     prompt = f"Question:\n{question}\n\nSources:\n{_source_context(sources)}"
-    draft = _json_object(client.chat(model, SYSTEM, prompt, json_mode=True))
+    draft = _json_object(client.chat(model, SYSTEM, prompt, json_mode=True, max_tokens=320))
     if bool(draft.get("refused")):
         return Answer(
             text=draft.get("answer") or "I cannot answer this question from the available documents.",
@@ -61,7 +61,9 @@ def answer_question(
         {"claims": raw_claims, "sources": {s.chunk_id: s.text for s in sources}},
         ensure_ascii=False,
     )
-    checks = _json_object(client.chat(model, VERIFY_SYSTEM, verify_prompt, json_mode=True)).get("checks", [])
+    checks = _json_object(
+        client.chat(model, VERIFY_SYSTEM, verify_prompt, json_mode=True, max_tokens=220)
+    ).get("checks", [])
     check_map = {str(item.get("claim", "")): item for item in checks}
     claims: list[Claim] = []
     for item in raw_claims:
