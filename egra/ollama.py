@@ -34,6 +34,7 @@ class OllamaClient:
         prompt: str,
         json_mode: bool = False,
         max_tokens: int = 320,
+        json_schema: dict | None = None,
     ) -> str:
         payload = {
             "model": model,
@@ -48,7 +49,9 @@ class OllamaClient:
                 "num_ctx": 4096,
             },
         }
-        if json_mode:
+        if json_schema is not None:
+            payload["format"] = json_schema
+        elif json_mode:
             payload["format"] = "json"
         result = self._post("/api/chat", payload)
         return result.get("message", {}).get("content", "").strip()
